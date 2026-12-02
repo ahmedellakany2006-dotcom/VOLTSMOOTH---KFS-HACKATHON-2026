@@ -1,68 +1,73 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
+/* Tailwind v4: make `dark:` follow the .dark class (the theme toggle),
+   not the operating-system preference. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────────── Design tokens (Guardio: black/navy + violet/blue neon) ───────────── */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 233 40% 97%;
+    --foreground: 236 40% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 236 40% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 236 40% 12%;
 
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 262 83% 58%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 235 35% 93%;
+    --secondary-foreground: 236 40% 18%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 235 30% 94%;
+    --muted-foreground: 235 14% 38%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 262 70% 94%;
+    --accent-foreground: 262 60% 28%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
+    --border: 235 25% 85%;
+    --input: 235 25% 85%;
+    --ring: 262 83% 58%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --background: 236 55% 4%;
+    --foreground: 228 40% 94%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 237 45% 8%;
+    --card-foreground: 228 40% 94%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 237 45% 8%;
+    --popover-foreground: 228 40% 94%;
 
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 262 90% 70%;
+    --primary-foreground: 236 55% 6%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 240 30% 16%;
+    --secondary-foreground: 228 40% 94%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 240 30% 14%;
+    --muted-foreground: 230 18% 70%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 262 40% 18%;
+    --accent-foreground: 262 90% 85%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --border: 244 28% 20%;
+    --input: 244 28% 20%;
+    --ring: 262 90% 70%;
   }
 }
 
@@ -73,34 +78,297 @@
   body {
     @apply bg-background text-foreground transition-colors duration-300;
     font-feature-settings: "rlig" 1, "calt" 1;
-  }
-  
-  html[lang="ar"] body {
-    font-family: 'Cairo', sans-serif;
+    overflow-x: hidden;
   }
 }
 
-.glass-panel {
-  @apply bg-white/5 backdrop-blur-md border border-white/10 shadow-xl rounded-xl transition-colors duration-300;
+/* ───────────── Arabic / RTL ─────────────
+   Unlayered on purpose: it must win over the .font-sans / .font-mono /
+   tracking-* utilities that are scattered through the components. */
+html[lang="ar"] body,
+html[lang="ar"] .font-sans {
+  font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+  line-height: 1.7;
+}
+/* JetBrains Mono has no Arabic glyphs: digits stay mono, Arabic falls back to Cairo */
+html[lang="ar"] .font-mono {
+  font-family: 'JetBrains Mono', 'Cairo', ui-monospace, monospace;
+}
+/* letter-spacing breaks Arabic letter joining */
+html[lang="ar"] * {
+  letter-spacing: normal !important;
+}
+html[lang="ar"] .uppercase {
+  text-transform: none;
 }
 
-.dark .glass-panel {
-  @apply bg-white/5 border-white/10;
+.animate-spin-slow {
+  animation: g-spin 4s linear infinite;
 }
-
-html:not(.dark) .glass-panel {
-  @apply bg-black/5 border-black/10 shadow-md;
+@keyframes g-spin {
+  to { transform: rotate(360deg); }
 }
 
 .neon-glow-blue {
   box-shadow: 0 0 15px 2px rgba(59, 130, 246, 0.4);
 }
-
 .neon-glow-red {
   box-shadow: 0 0 15px 2px rgba(220, 38, 38, 0.5);
 }
 
-/* Print Styles Optimization */
+/* ───────────── Components ───────────── */
+@layer components {
+  /* Numbers / units stay left-to-right inside RTL text */
+  .num {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+  }
+
+  .glass-panel {
+    background: hsl(var(--card) / 0.72);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid hsl(var(--border));
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px -14px hsl(var(--primary) / 0.28);
+    transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+  .dark .glass-panel {
+    border-color: hsl(var(--primary) / 0.2);
+  }
+
+  /* Themed background (replaces the hard-coded dark layers) */
+  .g-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -20;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% -10%, hsl(var(--primary) / 0.2), transparent 70%),
+      radial-gradient(circle at 0% 100%, hsl(217 91% 60% / 0.12), transparent 55%),
+      radial-gradient(circle at 100% 70%, hsl(190 90% 50% / 0.06), transparent 45%),
+      hsl(var(--background));
+  }
+
+  /* Status tones, consumed through --tone (rgb triplet) */
+  [data-tone="emerald"] { --tone: 16 185 129; }
+  [data-tone="amber"]   { --tone: 245 158 11; }
+  [data-tone="red"]     { --tone: 239 68 68; }
+  [data-tone="slate"]   { --tone: 100 116 139; }
+  html:not(.dark) [data-tone="emerald"] { --tone: 5 150 105; }
+  html:not(.dark) [data-tone="amber"]   { --tone: 217 119 6; }
+  html:not(.dark) [data-tone="red"]     { --tone: 220 38 38; }
+
+  .g-tone-text { color: rgb(var(--tone, 139 92 246)); }
+
+  /* Big table cards */
+  .g-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: hsl(var(--card) / 0.8);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgb(var(--tone, 139 92 246) / 0.3);
+    box-shadow: 0 0 40px rgb(var(--tone, 139 92 246) / 0.12);
+    transition: box-shadow 0.6s, border-color 0.6s;
+  }
+  .g-card-glow {
+    position: absolute;
+    inset-block-start: -6rem;
+    inset-inline-start: -6rem;
+    width: 16rem;
+    height: 16rem;
+    border-radius: 9999px;
+    background: rgb(var(--tone, 139 92 246) / 0.14);
+    filter: blur(80px);
+    pointer-events: none;
+    transition: background-color 0.6s;
+  }
+  .g-iconbox {
+    padding: 0.625rem;
+    border-radius: 0.75rem;
+    color: rgb(var(--tone, 139 92 246));
+    background: rgb(var(--tone, 139 92 246) / 0.1);
+    border: 1px solid rgb(var(--tone, 139 92 246) / 0.25);
+    box-shadow: 0 0 15px rgb(var(--tone, 139 92 246) / 0.2);
+    transition: all 0.6s;
+  }
+
+  .g-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: rgb(var(--tone, 100 116 139));
+  }
+  .g-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border-radius: 9999px;
+    background: rgb(var(--tone, 100 116 139));
+    box-shadow: 0 0 8px rgb(var(--tone, 100 116 139) / 0.8);
+  }
+
+  /* Container-query host: tables react to the width of their CARD, not the viewport */
+  .g-cq { container-type: inline-size; }
+
+  /* ── Row-card table (Live Monitoring + Device Log) ── */
+  .g-rows {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 0.5rem;
+    text-align: start;
+  }
+  .g-rows th {
+    padding: 0 0.75rem 0.25rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: hsl(var(--muted-foreground));
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-align: center;
+    vertical-align: bottom;
+  }
+  .g-rows th:first-child { text-align: start; }
+  .g-rows th:last-child  { text-align: end; }
+
+  .g-rows td {
+    padding: 0.75rem;
+    text-align: center;
+    vertical-align: middle;
+    background: hsl(var(--foreground) / 0.025);
+    border-block: 1px solid rgb(var(--tone, 139 92 246) / 0.3);
+    box-shadow: inset 0 0 20px rgb(var(--tone, 139 92 246) / 0.06);
+    transition: background-color 0.3s;
+  }
+  .g-rows td:first-child {
+    text-align: start;
+    border-inline-start: 1px solid rgb(var(--tone, 139 92 246) / 0.3);
+    border-start-start-radius: 0.75rem;
+    border-end-start-radius: 0.75rem;
+  }
+  .g-rows td:last-child {
+    text-align: end;
+    border-inline-end: 1px solid rgb(var(--tone, 139 92 246) / 0.3);
+    border-start-end-radius: 0.75rem;
+    border-end-end-radius: 0.75rem;
+  }
+  .g-rows tr[data-live="true"] td  { background: hsl(var(--foreground) / 0.05); }
+  .g-rows tr[data-live="false"]    { opacity: 0.78; transition: opacity 0.3s; }
+  .g-rows tr[data-live="false"]:hover { opacity: 1; }
+
+  /* Narrow card → every row becomes a tidy card with labelled values */
+  @container (max-width: 32rem) {
+    .g-rows,
+    .g-rows tbody { display: block; }
+    .g-rows thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .g-rows tr {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.625rem 0.75rem;
+      padding: 0.875rem;
+      margin-block-end: 0.625rem;
+      border: 1px solid rgb(var(--tone, 139 92 246) / 0.35);
+      border-radius: 0.875rem;
+      background: hsl(var(--foreground) / 0.03);
+    }
+    .g-rows tr[data-live="true"] { background: hsl(var(--foreground) / 0.06); }
+    .g-rows td {
+      display: block;
+      flex: 1 1 0;
+      min-width: 4.25rem;
+      padding: 0;
+      text-align: start;
+      background: none !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none;
+    }
+    .g-rows td:first-child {
+      flex-basis: 100%;
+      padding-inline-end: 6.5rem;
+    }
+    .g-rows td:last-child {
+      position: absolute;
+      inset-block-start: 0.875rem;
+      inset-inline-end: 0.875rem;
+      flex: none;
+      min-width: 0;
+    }
+    .g-rows td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-block-end: 0.125rem;
+      font-size: 0.625rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: hsl(var(--muted-foreground));
+    }
+  }
+
+  /* ── Compact plain table (System Logs) ── */
+  .g-plain {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    text-align: start;
+  }
+  .g-plain thead th {
+    padding: 0.75rem 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: start;
+    vertical-align: bottom;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: hsl(var(--muted-foreground));
+    background: hsl(var(--foreground) / 0.04);
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  .g-plain tbody td {
+    padding: 0.625rem 0.5rem;
+    border-bottom: 1px solid hsl(var(--border) / 0.5);
+    vertical-align: middle;
+  }
+  .g-plain tbody tr { transition: background-color 0.2s; }
+  .g-plain tbody tr:hover { background: hsl(var(--foreground) / 0.04); }
+  @container (min-width: 28rem) {
+    .g-plain thead th,
+    .g-plain tbody td { padding-inline: 1rem; }
+  }
+  @container (min-width: 40rem) {
+    .g-plain { font-size: 0.875rem; }
+    .g-plain thead th,
+    .g-plain tbody td { padding-inline: 1.5rem; }
+  }
+
+  /* Two table cards: side by side only when each gets a usable width */
+  .g-auto-grid {
+    display: grid;
+    gap: 1.5rem;
+    align-items: stretch;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
+  }
+}
+
+/* ───────────── Print ───────────── */
 @media print {
   body {
     @apply bg-white text-black;
@@ -108,8 +376,19 @@ html:not(.dark) .glass-panel {
   .no-print {
     display: none !important;
   }
-  .glass-panel {
-    @apply bg-white border border-gray-300 shadow-none text-black;
+  .glass-panel,
+  .g-card {
+    background: #fff !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    color: #000 !important;
+  }
+  .g-plain thead th,
+  .g-plain tbody td {
+    color: #000 !important;
+    background: none !important;
   }
   .print-text-black {
     color: black !important;

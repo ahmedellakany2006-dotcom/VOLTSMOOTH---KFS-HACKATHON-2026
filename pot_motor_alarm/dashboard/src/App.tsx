@@ -57,18 +57,19 @@ function App() {
 
   const isAlarm = latestData?.alarmState || false;
 
+  const a11yBtn = (active: boolean, activeCls: string) =>
+    `min-h-10 min-w-10 px-2.5 rounded-full transition-colors inline-flex items-center justify-center gap-2 text-sm font-semibold ${
+      active ? `${activeCls} text-white` : 'hover:bg-black/10 dark:hover:bg-white/10'
+    }`;
+
   return (
-    <div className="min-h-screen relative overflow-hidden transition-colors duration-300 font-sans text-slate-200">
-      {/* Premium Futuristic Background */}
-      <div className="fixed inset-0 bg-[#050812] -z-20 no-print"></div>
-      
-      {/* Soft ambient lighting gradients */}
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-[#050812]/80 to-[#050812] -z-10 no-print"></div>
-      <div className="fixed inset-0 bg-[radial-gradient(circle_at_bottom_left,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent -z-10 no-print"></div>
-      
+    <div className="min-h-screen relative overflow-x-hidden transition-colors duration-300 font-sans text-foreground">
+      {/* Themed futuristic background (follows light / dark) */}
+      <div className="g-bg no-print" aria-hidden="true"></div>
+
       {/* Minimal abstract energy waves using layered CSS borders/glows */}
-      <div className="fixed top-1/4 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-blue-500/10 to-transparent shadow-[0_0_20px_rgba(59,130,246,0.3)] -z-10 transform -rotate-2 no-print"></div>
-      <div className="fixed top-2/4 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-purple-500/10 to-transparent shadow-[0_0_20px_rgba(168,85,247,0.2)] -z-10 transform rotate-1 no-print"></div>
+      <div className="fixed top-1/4 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-blue-500/20 to-transparent shadow-[0_0_20px_rgba(59,130,246,0.3)] -z-10 transform -rotate-2 no-print" aria-hidden="true"></div>
+      <div className="fixed top-2/4 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-purple-500/20 to-transparent shadow-[0_0_20px_rgba(168,85,247,0.2)] -z-10 transform rotate-1 no-print" aria-hidden="true"></div>
 
       {isAlarm && (
         <div className="fixed inset-0 bg-red-900/10 pointer-events-none -z-10 animate-pulse no-print" />
@@ -78,54 +79,65 @@ function App() {
       <AccessibilityAnnouncer isAlarm={isAlarm} />
 
       {/* Settings Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 flex justify-between gap-4 no-print flex-wrap">
-        
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 flex justify-between items-center gap-3 no-print flex-wrap">
+
         {/* Disability Toggles */}
-        <div className="flex gap-2 bg-black/5 dark:bg-white/5 p-1 rounded-full border border-border">
-          <button 
+        <div role="group" className="flex gap-1 bg-black/5 dark:bg-white/5 p-1 rounded-full border border-border">
+          <button
             onClick={() => setDisabilityMode('none')}
-            className={`p-2 rounded-full transition-colors flex items-center gap-2 text-sm font-semibold ${disabilityMode === 'none' ? 'bg-blue-500 text-white' : 'hover:bg-black/10 dark:hover:bg-white/10'}`}
+            title={t('a11yNone')}
+            aria-label={t('a11yNone')}
+            aria-pressed={disabilityMode === 'none'}
+            className={a11yBtn(disabilityMode === 'none', 'bg-blue-500')}
           >
-            <Accessibility className="w-4 h-4" /> <span className="hidden sm:inline">{t('a11yNone')}</span>
+            <Accessibility className="w-4 h-4" /> <span className="hidden md:inline">{t('a11yNone')}</span>
           </button>
-          <button 
+          <button
             onClick={() => setDisabilityMode('hearing')}
-            className={`p-2 rounded-full transition-colors flex items-center gap-2 text-sm font-semibold ${disabilityMode === 'hearing' ? 'bg-emerald-500 text-white' : 'hover:bg-black/10 dark:hover:bg-white/10'}`}
+            title={t('a11yHearing')}
+            aria-label={t('a11yHearing')}
+            aria-pressed={disabilityMode === 'hearing'}
+            className={a11yBtn(disabilityMode === 'hearing', 'bg-emerald-500')}
           >
-            <Ear className="w-4 h-4" /> <span className="hidden sm:inline">{t('a11yHearing')}</span>
+            <Ear className="w-4 h-4" /> <span className="hidden md:inline">{t('a11yHearing')}</span>
           </button>
-          <button 
+          <button
             onClick={() => setDisabilityMode('vision')}
-            className={`p-2 rounded-full transition-colors flex items-center gap-2 text-sm font-semibold ${disabilityMode === 'vision' ? 'bg-purple-500 text-white' : 'hover:bg-black/10 dark:hover:bg-white/10'}`}
+            title={t('a11yVision')}
+            aria-label={t('a11yVision')}
+            aria-pressed={disabilityMode === 'vision'}
+            className={a11yBtn(disabilityMode === 'vision', 'bg-purple-500')}
           >
-            <Eye className="w-4 h-4" /> <span className="hidden sm:inline">{t('a11yVision')}</span>
+            <Eye className="w-4 h-4" /> <span className="hidden md:inline">{t('a11yVision')}</span>
           </button>
         </div>
 
         {/* Theme & Language Toggles */}
-        <div className="flex gap-2">
-          <button 
+        <div className="flex gap-1">
+          <button
             onClick={() => setLanguage(language === 'en' ? 'ar' : 'en')}
-            className="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors flex items-center gap-2 text-sm font-semibold"
+            aria-label={t('settingsLanguage')}
+            className="min-h-10 px-3 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors inline-flex items-center gap-2 text-sm font-semibold"
           >
             <Globe className="w-5 h-5" />
             {language === 'en' ? 'العربية' : 'English'}
           </button>
-          <button 
+          <button
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            className="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
+            aria-label={t('settingsTheme')}
+            className="min-h-10 min-w-10 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors inline-flex items-center justify-center"
           >
             {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 sm:space-y-12">
         {/* Header / Landing Section */}
         <HeroOverview currentAlarmState={isAlarm} />
 
         {/* Real-time Dashboard */}
-        <LiveDashboard 
+        <LiveDashboard
           data={data}
           latestData={latestData}
           isConnected={isConnected}
@@ -137,9 +149,10 @@ function App() {
           onDisconnect={disconnect}
         />
 
-        {/* Two-Column Premium Tables */}
+        {/* Premium tables: side by side only when each card gets enough width,
+            and a single card takes the full row when the other one is not rendered yet */}
         {(isConnected || isDemoMode) && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 no-print">
+          <div className="g-auto-grid no-print">
             <LiveMonitoringTable data={data} latestData={latestData} />
             <DeviceSignatureTable data={data} />
           </div>
@@ -148,8 +161,8 @@ function App() {
         {/* Historical Logs & Export */}
         {(isConnected || isDemoMode) && <LogsTable data={data} />}
       </main>
-      
-      <footer className="text-center pb-8 text-sm text-muted-foreground no-print">
+
+      <footer className="text-center pb-8 px-4 text-sm text-muted-foreground no-print">
         <p>&copy; {new Date().getFullYear()} {t('footerText')}</p>
       </footer>
     </div>

@@ -2,8 +2,28 @@ import { useState, useEffect } from 'react';
 import type { TelemetryData } from '../hooks/useSerial';
 import { Cpu, Clock } from 'lucide-react';
 import { format } from 'date-fns';
+import { ar } from 'date-fns/locale';
+import { useSettings, type TranslationKey } from '../contexts/SettingsContext';
+
+// Display-only: maps the (unchanged) English prediction strings to translation keys
+const NAME_KEYS: Record<string, TranslationKey> = {
+  'AC Induction Motor': 'sigAcMotor',
+  'Heavy Industrial Pump': 'sigPump',
+  'DC Brushed Motor': 'sigDcMotor',
+  'Stepper / Servo': 'sigStepper',
+  'Unknown Device': 'sigUnknown',
+};
+
+const SIGNATURE_KEYS: Record<string, TranslationKey> = {
+  'High Variance / Oscillating': 'sigHighVariance',
+  'Constant High Load': 'sigConstantHigh',
+  'Stable Mid-Current': 'sigStableMid',
+  'Pulsing Current': 'sigPulsing',
+  'Analyzing...': 'sigAnalyzing',
+};
 
 export function DeviceSignatureTable({ data }: { data: TelemetryData[] }) {
+  const { t, language } = useSettings();
   const [predictions, setPredictions] = useState<any[]>([]);
 
   useEffect(() => {
@@ -11,9 +31,9 @@ export function DeviceSignatureTable({ data }: { data: TelemetryData[] }) {
     const interval = setInterval(() => {
       if (data.length < 20) return;
       const windowData = data.slice(-20);
-      
+
       const avgVolt = windowData.reduce((acc, d) => acc + d.voltage, 0) / windowData.length;
-      
+
       // Calculate variance
       const variance = windowData.reduce((acc, d) => acc + Math.pow(d.voltage - avgVolt, 2), 0) / windowData.length;
       const stdDev = Math.sqrt(variance);
@@ -21,10 +41,10 @@ export function DeviceSignatureTable({ data }: { data: TelemetryData[] }) {
       let deviceName = "Unknown Device";
       let signature = "Analyzing...";
       let description = "Gathering more telemetry...";
-      
+
       if (avgVolt < 0.2) {
          // Baseline / Offline
-         return; 
+         return;
       } else if (stdDev > 0.5) {
         deviceName = "AC Induction Motor";
         signature = "High Variance / Oscillating";
@@ -66,62 +86,79 @@ export function DeviceSignatureTable({ data }: { data: TelemetryData[] }) {
   if (predictions.length === 0) return null;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#0a0f1c]/90 shadow-[0_0_40px_rgba(168,85,247,0.1)] backdrop-blur-xl transition-all duration-500 h-full">
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 to-blue-500 shadow-[0_0_15px_rgba(168,85,247,0.8)]"></div>
-      <div className="absolute -bottom-24 -right-24 w-64 h-64 bg-purple-600/10 rounded-full blur-[80px] pointer-events-none"></div>
-      
-      <div className="absolute top-0 right-0 p-8 opacity-[0.02] pointer-events-none">
+    <div className="g-card h-full">
+      <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r rtl:bg-gradient-to-l from-purple-500 to-blue-500 shadow-[0_0_15px_rgba(168,85,247,0.8)]"></div>
+      <div className="absolute -bottom-24 -end-24 w-64 h-64 bg-purple-600/10 rounded-full blur-[80px] pointer-events-none"></div>
+
+      <div className="absolute top-0 end-0 p-8 opacity-[0.03] pointer-events-none">
         <Cpu className="w-64 h-64" />
       </div>
-      
-      <div className="p-6 relative z-10">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-4">
-            <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 shadow-[0_0_15px_rgba(168,85,247,0.2)]">
+
+      <div className="p-4 sm:p-6 relative z-10">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5 sm:mb-6">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <div className="g-iconbox shrink-0">
               <Cpu className="w-6 h-6" />
             </div>
-            <div>
-              <h3 className="text-xl font-bold tracking-wide text-white">Device Log</h3>
-              <p className="text-xs text-purple-200/60 mt-0.5">AI Signature Recognition</p>
+            <div className="min-w-0">
+              <h3 className="text-lg sm:text-xl font-bold tracking-wide text-foreground">{t('deviceLog')}</h3>
+              <p className="text-xs text-muted-foreground mt-0.5">{t('aiSignature')}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700">
-            <Clock className="w-3 h-3 text-slate-400" />
-            <span className="text-[10px] font-bold text-slate-300 tracking-wider">Last 24 Hours</span>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary border border-border whitespace-nowrap">
+            <Clock className="w-3 h-3 text-muted-foreground" />
+            <span className="text-[10px] font-bold text-secondary-foreground tracking-wider">{t('last24h')}</span>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <div className="g-cq">
+          <table className="g-rows">
             <thead>
-              <tr className="border-b border-white/5 text-[11px] tracking-widest text-purple-200/50 uppercase">
-                <th className="pb-4 pl-4 font-semibold whitespace-nowrap">Predicted Device</th>
-                <th className="pb-4 font-semibold whitespace-nowrap">Current Signature</th>
-                <th className="pb-4 font-semibold whitespace-nowrap text-center">Time</th>
-                <th className="pb-4 font-semibold whitespace-nowrap text-right pr-4">Status</th>
+              <tr>
+                <th>{t('predictedDevice')}</th>
+                <th>{t('currentSignature')}</th>
+                <th>{t('time')}</th>
+                <th>{t('status')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
-              {predictions.map((pred, i) => (
-                <tr key={pred.id} className="group hover:bg-white/[0.03] transition-colors duration-300">
-                  <td className="py-4 pl-4">
-                    <div className="flex items-center gap-3">
-                      <Cpu className="w-5 h-5 text-purple-400 group-hover:text-purple-300 transition-colors drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]" />
-                      <span className="font-medium text-slate-200 tracking-wide text-sm">{pred.deviceName}</span>
-                      {i === 0 && <span className="ml-2 text-[9px] bg-purple-500 text-white px-2 py-0.5 rounded-full uppercase animate-pulse shadow-[0_0_10px_rgba(168,85,247,0.5)]">Active</span>}
-                    </div>
-                  </td>
-                  <td className="py-4 text-sm font-medium text-cyan-400 drop-shadow-[0_0_5px_rgba(34,211,238,0.3)]">{pred.signature}</td>
-                  <td className="py-4 text-center">
-                    <span className="text-sm text-slate-400 font-mono">{format(pred.time, 'hh:mm a')}</span>
-                  </td>
-                  <td className="py-4 text-right pr-4">
-                     <span className="px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold tracking-wider">
-                       Normal
-                     </span>
-                  </td>
-                </tr>
-              ))}
+            <tbody>
+              {predictions.map((pred, i) => {
+                const nameKey = NAME_KEYS[pred.deviceName];
+                const sigKey = SIGNATURE_KEYS[pred.signature];
+                return (
+                  <tr key={pred.id} data-tone="emerald" data-live={i === 0 ? 'true' : 'false'}>
+                    <td>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <Cpu className="w-5 h-5 shrink-0 text-purple-500 dark:text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]" />
+                        <span className="font-medium text-foreground text-sm leading-snug">
+                          {nameKey ? t(nameKey) : pred.deviceName}
+                        </span>
+                        {i === 0 && (
+                          <span className="text-[9px] bg-purple-500 text-white px-2 py-0.5 rounded-full uppercase animate-pulse shadow-[0_0_10px_rgba(168,85,247,0.5)]">
+                            {t('active')}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td data-label={t('currentSignature')}>
+                      <span className="text-sm font-medium text-cyan-700 dark:text-cyan-400">
+                        {sigKey ? t(sigKey) : pred.signature}
+                      </span>
+                    </td>
+                    <td data-label={t('time')}>
+                      <span className="num text-sm text-muted-foreground font-mono">
+                        {format(pred.time, 'hh:mm a', language === 'ar' ? { locale: ar } : undefined)}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="g-status">
+                        <span className="g-dot"></span>
+                        {t('normal')}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
