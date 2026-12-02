@@ -6,17 +6,17 @@ import { useSettings } from '../contexts/SettingsContext';
 
 export function LogsTable({ data }: { data: TelemetryData[] }) {
   const { t } = useSettings();
-  
+
   // Only show the last 20 rows in UI to prevent lag, but keep full data in state if needed
   const displayData = [...data].reverse().slice(0, 20);
 
   return (
     <div className="space-y-4 print-text-black">
-      <div className="flex justify-between items-center no-print">
-        <h2 className="text-2xl font-bold tracking-tight">{t('systemLogs')}</h2>
-        <button 
+      <div className="flex flex-wrap justify-between items-center gap-3 no-print">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight">{t('systemLogs')}</h2>
+        <button
           onClick={() => window.print()}
-          className="px-4 py-2 rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 flex items-center gap-2 text-sm font-semibold"
+          className="px-4 min-h-10 py-2 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border inline-flex items-center gap-2 text-sm font-semibold transition-colors"
         >
           <Download className="w-4 h-4" />
           {t('exportPdf')}
@@ -33,37 +33,39 @@ export function LogsTable({ data }: { data: TelemetryData[] }) {
       </div>
 
       <div className="glass-panel overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left rtl:text-right">
-            <thead className="text-xs uppercase bg-black/5 dark:bg-white/5 border-b border-border">
+        <div className="g-cq overflow-x-auto">
+          <table className="g-plain">
+            <thead>
               <tr>
-                <th className="px-6 py-4">{t('timestamp')}</th>
-                <th className="px-6 py-4">{t('rawPot')}</th>
-                <th className="px-6 py-4">{t('voltage')}</th>
-                <th className="px-6 py-4">{t('status')}</th>
+                <th>{t('timestamp')}</th>
+                <th>{t('rawPot')}</th>
+                <th>{t('voltage')}</th>
+                <th>{t('status')}</th>
               </tr>
             </thead>
             <tbody>
               {displayData.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-6 py-8 text-center text-muted-foreground">
+                  <td colSpan={4} className="!py-8 text-center text-muted-foreground">
                     {t('noData')}
                   </td>
                 </tr>
               ) : (
                 displayData.map((row) => (
-                  <tr key={row.timestamp} className="border-b border-border/50 hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                    <td className="px-6 py-3 font-mono text-muted-foreground" dir="ltr">
-                      {format(new Date(row.timestamp), 'HH:mm:ss.SSS')}
+                  <tr key={row.timestamp}>
+                    <td className="font-mono text-muted-foreground whitespace-nowrap">
+                      <span className="num">{format(new Date(row.timestamp), 'HH:mm:ss.SSS')}</span>
                     </td>
-                    <td className="px-6 py-3 font-mono">{row.potValue}</td>
-                    <td className="px-6 py-3 font-mono font-semibold">
-                      {row.voltage.toFixed(2)}V
+                    <td className="font-mono"><span className="num">{row.potValue}</span></td>
+                    <td className="font-mono font-semibold whitespace-nowrap">
+                      <span className="num">{row.voltage.toFixed(2)}V</span>
                     </td>
-                    <td className="px-6 py-3">
+                    <td>
                       <span className={cn(
-                        "px-2 py-1 rounded-full text-xs font-semibold",
-                        row.alarmState ? "bg-red-500/20 text-red-500" : "bg-blue-500/20 text-blue-500"
+                        "px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap inline-block",
+                        row.alarmState
+                          ? "bg-red-500/15 text-red-600 dark:text-red-400"
+                          : "bg-blue-500/15 text-blue-600 dark:text-blue-400"
                       )}>
                         {row.alarmState ? t('alarm') : t('normal')}
                       </span>
